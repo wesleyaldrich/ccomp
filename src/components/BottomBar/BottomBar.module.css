@@ -13,6 +13,7 @@
   color: var(--color-text-primary);
 }
 
+
 .resizer {
   position: absolute;
   top: 0;
@@ -24,6 +25,7 @@
   cursor: row-resize;
 }
 
+
 .header {
   display: flex;
   align-items: center;
@@ -33,6 +35,7 @@
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-surface);
 }
+
 
 .headerTitle {
   display: flex;
@@ -45,6 +48,7 @@
   color: var(--color-text-primary);
 }
 
+
 .tabsContainer {
   display: flex;
   align-items: center;
@@ -54,6 +58,7 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+
 
 .tab {
   display: flex;
@@ -71,15 +76,18 @@
   color: var(--color-text-muted);
 }
 
+
 .tab:hover {
   background-color: var(--color-active);
 }
+
 
 .tabActive {
   color: var(--color-text-primary);
   border-bottom-color: var(--color-focus);
   background-color: var(--color-surface-raised);
 }
+
 
 .closeBtn,
 .panelClose {
@@ -94,14 +102,17 @@
   cursor: pointer;
 }
 
+
 .closeBtn {
   opacity: 0;
 }
+
 
 .tab:hover .closeBtn,
 .tabActive .closeBtn {
   opacity: 1;
 }
+
 
 .closeBtn:hover,
 .panelClose:hover {
@@ -109,10 +120,12 @@
   color: var(--color-text-primary);
 }
 
+
 .panelClose {
   margin: 0 10px;
   flex-shrink: 0;
 }
+
 
 .content {
   flex: 1;
@@ -122,15 +135,18 @@
   background-color: var(--color-surface-raised);
 }
 
+
 .content ::-webkit-scrollbar,
 .tabsContainer::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
+
 .content ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 
 .content ::-webkit-scrollbar-thumb,
 .tabsContainer::-webkit-scrollbar-thumb {
@@ -138,11 +154,14 @@
   border-radius: 4px;
 }
 
+
 .content ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.22);
 }
 
+
 /* Analysis */
+
 
 .analysisLayout {
   display: grid;
@@ -152,6 +171,7 @@
   min-height: 0;
 }
 
+
 .issueListPanel {
   display: flex;
   flex-direction: column;
@@ -159,6 +179,7 @@
   min-height: 0;
   border-right: 1px solid var(--color-border);
 }
+
 
 .filterRow {
   display: flex;
@@ -172,6 +193,7 @@
   background-color: var(--color-surface);
 }
 
+
 .filterRow input {
   width: 100%;
   min-width: 0;
@@ -184,9 +206,11 @@
   font-size: 11px;
 }
 
+
 .filterRow input::placeholder {
   color: var(--color-text-muted);
 }
+
 
 .issueList {
   flex: 1;
@@ -194,6 +218,7 @@
   padding: 0 8px 8px;
   overflow: auto;
 }
+
 
 .fileGroup {
   display: flex;
@@ -204,11 +229,13 @@
   font-size: 12px;
 }
 
+
 .fileGroupName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 
 .countBadge {
   padding: 1px 6px;
@@ -218,13 +245,14 @@
   font-size: 10px;
 }
 
+
 .issueItem {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
   min-height: 30px;
-  padding: 7px 9px;
+  padding: 7px 9px 7px 20px;
   border: 0;
   border-radius: 3px;
   text-align: left;
@@ -235,21 +263,26 @@
   cursor: pointer;
 }
 
+
 .issueItem > svg {
   flex-shrink: 0;
 }
+
 
 .issueItem:hover {
   background-color: var(--color-active);
 }
 
+
 .issueSelected {
   background-color: rgba(70, 130, 180, 0.18);
 }
 
+
 .issueSelected:hover {
   background-color: rgba(70, 130, 180, 0.25);
 }
+
 
 .issueMessage {
   flex: 1;
@@ -259,12 +292,41 @@
   white-space: nowrap;
 }
 
+
 .issueLocation {
   flex-shrink: 0;
   color: var(--color-text-muted);
   font-size: 10px;
   white-space: nowrap;
 }
+
+
+.rawOutputItem {
+  color: var(--color-text-muted);
+}
+
+
+.rawOutputItem:hover {
+  color: var(--color-text-primary);
+}
+
+
+.rawOutputDetail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+
+.rawOutputHeading {
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
 
 .listMessage {
   padding: 14px 10px;
@@ -273,12 +335,14 @@
   line-height: 1.6;
 }
 
+
 .analysisFooter {
   padding: 6px 12px;
   border-top: 1px solid var(--color-border);
   font-size: 10px;
   color: var(--color-text-muted);
 }
+
 
 .issueDetail {
   min-width: 0;
@@ -288,6 +352,7 @@
   font-size: 12px;
 }
 
+
 .detailHeading {
   display: flex;
   align-items: flex-start;
@@ -296,11 +361,13 @@
   margin-bottom: 12px;
 }
 
+
 .detailTitle {
   padding-top: 2px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
 
 .severityBadge {
   display: inline-flex;
@@ -313,32 +380,39 @@
   text-transform: capitalize;
 }
 
+
 .errorColor {
   color: #f06a73;
 }
+
 
 .warningColor {
   color: #dfbd61;
 }
 
+
 .infoColor {
   color: #60a5fa;
 }
+
 
 .errorBadge {
   background: rgba(248, 81, 73, 0.16);
   color: #f06a73;
 }
 
+
 .warningBadge {
   background: rgba(223, 189, 97, 0.14);
   color: #dfbd61;
 }
 
+
 .infoBadge {
   background: rgba(96, 165, 250, 0.14);
   color: #60a5fa;
 }
+
 
 .locationRow {
   display: flex;
@@ -348,13 +422,16 @@
   overflow-wrap: anywhere;
 }
 
+
 .muted {
   color: var(--color-text-muted);
 }
 
+
 .detailSection {
   margin-top: 18px;
 }
+
 
 .detailSection h3 {
   margin: 0 0 7px;
@@ -363,12 +440,14 @@
   color: var(--color-text-secondary);
 }
 
+
 .detailSection p {
   margin: 0;
   font-size: 11px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
 
 .codeSnippet {
   padding: 7px 0;
@@ -380,6 +459,7 @@
   font-size: 11px;
 }
 
+
 .codeLine {
   display: flex;
   min-width: max-content;
@@ -387,10 +467,12 @@
   padding-right: 12px;
 }
 
+
 .codeLine code {
   white-space: pre;
   font-family: inherit;
 }
+
 
 .lineNumber {
   width: 36px;
@@ -402,12 +484,16 @@
   user-select: none;
 }
 
+
 .highlightLine {
   background: rgba(248, 81, 73, 0.08);
   box-shadow: inset 3px 0 #f06a73;
 }
 
+
 .rawOutput {
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 10px;
   border: 1px solid var(--color-border);
@@ -421,16 +507,6 @@
   overflow-wrap: anywhere;
 }
 
-.rawDetails {
-  margin-top: 18px;
-}
-
-.rawDetails summary {
-  margin-bottom: 8px;
-  color: var(--color-text-muted);
-  font-size: 11px;
-  cursor: pointer;
-}
 
 .analysisEmpty {
   display: flex;
@@ -446,6 +522,7 @@
   line-height: 1.6;
 }
 
+
 .staleNotice {
   margin-bottom: 14px;
   padding: 9px 11px;
@@ -457,7 +534,9 @@
   line-height: 1.5;
 }
 
+
 /* Test Results */
+
 
 .resultLayout {
   display: flex;
@@ -465,6 +544,7 @@
   min-width: 0;
   height: 100%;
 }
+
 
 .statsPanel {
   min-width: 250px;
@@ -475,6 +555,7 @@
   overflow-y: auto;
 }
 
+
 .statRow {
   display: grid;
   grid-template-columns: 80px 1fr;
@@ -483,14 +564,17 @@
   font-size: 13px;
 }
 
+
 .statLabel {
   color: var(--color-text-muted);
 }
+
 
 .statValue {
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
+
 
 .statusBadge {
   display: inline-block;
@@ -502,11 +586,13 @@
   text-transform: uppercase;
 }
 
+
 .statusAccepted {
   background: rgba(46, 160, 67, 0.2);
   color: #3fb950;
   border: 1px solid rgba(46, 160, 67, 0.4);
 }
+
 
 .statusFailed {
   background: rgba(248, 81, 73, 0.2);
@@ -514,11 +600,13 @@
   border: 1px solid rgba(248, 81, 73, 0.4);
 }
 
+
 .statusFinished {
   background: rgba(56, 139, 253, 0.2);
   color: #58a6ff;
   border: 1px solid rgba(56, 139, 253, 0.4);
 }
+
 
 .ioPanel {
   flex: 1;
@@ -530,11 +618,13 @@
   overflow-y: auto;
 }
 
+
 .ioRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
 }
+
 
 .ioGroup {
   display: flex;
@@ -543,10 +633,12 @@
   gap: 8px;
 }
 
+
 .ioLabel {
   color: var(--color-text-primary);
   font-size: 13px;
 }
+
 
 .ioBox {
   min-height: 60px;
@@ -563,10 +655,12 @@
   overflow-wrap: anywhere;
 }
 
+
 .emptyText {
   color: var(--color-text-muted);
   font-style: italic;
 }
+
 
 .emptyState {
   flex: 1;
@@ -580,11 +674,13 @@
   color: var(--color-text-muted);
 }
 
+
 .emptyStateTitle {
   font-size: 14px;
   font-weight: 600;
   color: var(--color-text-primary);
 }
+
 
 .emptyStateSub {
   max-width: 350px;

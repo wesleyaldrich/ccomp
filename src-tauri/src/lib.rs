@@ -6,6 +6,7 @@ mod run_commands;
 mod search_commands;
 mod test_commands;
 mod analysis_commands;
+mod cppcheck_analysis;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

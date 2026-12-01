@@ -28,3 +28,4 @@ tauri-plugin-fs = "2.5.1"
 trash = "5"
 globset = "0.4.21"
 regex = "1.13.1"
+quick-xml = { version = "0.38", features = ["serialize"] }

@@ -1,6 +1,21 @@
 import { create } from 'zustand';
 
+
 export type AnalysisSeverity = 'error' | 'warning' | 'info';
+
+
+export type AnalysisSource = 'gcc' | 'cppcheck';
+
+
+export interface AnalysisDiagnostic {
+  id: string;
+  source: AnalysisSource;
+  ruleId: string | null;
+  severity: AnalysisSeverity;
+  message: string;
+  raw: string;
+}
+
 
 export interface AnalysisIssue {
   id: string;
@@ -9,9 +24,11 @@ export interface AnalysisIssue {
   column: number;
   severity: AnalysisSeverity;
   message: string;
-  option: string | null;
-  raw: string;
+  ruleId: string | null;
+  sources: AnalysisSource[];
+  diagnostics: AnalysisDiagnostic[];
 }
+
 
 export interface FileAnalysis {
   fileId: string;
@@ -19,18 +36,24 @@ export interface FileAnalysis {
   status: 'running' | 'done' | 'failed';
   success: boolean;
   exitCode: number | null;
-  output: string;
+  gccOutput: string;
+  cppcheckOutput: string;
+  cppcheckExitCode: number | null;
+  cppcheckSuccess: boolean;
   issues: AnalysisIssue[];
   sourceSnapshot: string;
 }
+
 
 interface AnalysisStore {
   results: Record<string, FileAnalysis>;
   setResult: (result: FileAnalysis) => void;
 }
 
+
 export const useAnalysisStore = create<AnalysisStore>((set) => ({
   results: {},
+
 
   setResult: (result) =>
     set((state) => ({
