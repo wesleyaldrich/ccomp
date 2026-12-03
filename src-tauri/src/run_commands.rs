@@ -72,6 +72,8 @@ pub async fn run_code(
         let compiler_path =
             format!("{};{}", bin_dir.display(), existing_path);
 
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
         // Compile
         let output = Command::new(&gcc_path)
             .arg(format!("-B{}/", mingw_dir.display()))
@@ -83,6 +85,7 @@ pub async fn run_code(
             .arg("-o")
             .arg(&executable)
             .env("PATH", compiler_path)
+            .creation_flags(CREATE_NO_WINDOW)
             .output()
             .map_err(|e| format!("Failed to start GCC: {}", e))?;
 

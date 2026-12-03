@@ -4,6 +4,10 @@ use std::io::Write;
 use std::time::Instant;
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
+use std::os::windows::process::CommandExt;
+
+// To suppress cmd window creation
+const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 fn normalize_windows_path(path: PathBuf) -> PathBuf {
     let path_string = path.to_string_lossy();
@@ -42,6 +46,7 @@ pub fn compile_c_code(app: &AppHandle, file_path: &str) -> Result<(PathBuf, Stri
 
     let version_output = Command::new(&gcc_path)
         .arg("--version")
+        .creation_flags(CREATE_NO_WINDOW)
         .output();
 
     let mut clean_version = "GCC (Unknown)".to_string();
@@ -75,6 +80,7 @@ pub fn compile_c_code(app: &AppHandle, file_path: &str) -> Result<(PathBuf, Stri
         .arg("-o")
         .arg(&executable)
         .env("PATH", compiler_path)
+        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("Failed to start GCC: {}", e))?;
 
@@ -208,6 +214,7 @@ pub async fn run_test_cases(
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
+                .creation_flags(CREATE_NO_WINDOW)
                 .spawn()
             {
                 Ok(c) => c,

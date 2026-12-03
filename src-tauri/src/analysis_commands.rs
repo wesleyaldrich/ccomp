@@ -85,6 +85,8 @@ pub async fn analyze_file(
         let existing_path = std::env::var("PATH").unwrap_or_default();
         let compiler_path = format!("{};{}", bin_dir.display(), existing_path);
 
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
         let output = Command::new(&gcc_path)
             .arg(&source)
             .arg("-std=gnu11")
@@ -96,6 +98,7 @@ pub async fn analyze_file(
             .arg("-o")
             .arg(&temp_output_path)
             .env("PATH", compiler_path)
+            .creation_flags(CREATE_NO_WINDOW)
             .output()
             .map_err(|error| format!("Failed to start GCC: {}", error))?;
 
