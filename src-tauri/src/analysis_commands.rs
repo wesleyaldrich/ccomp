@@ -5,6 +5,7 @@ use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
 
 use crate::cppcheck_analysis::{self, CppcheckIssue};
+use std::os::windows::process::CommandExt;
 
 #[derive(Serialize)]
 pub struct AnalysisResult {
@@ -79,6 +80,8 @@ fn run_gcc(gcc_path: PathBuf, source: PathBuf) -> Result<GccOutcome, String> {
     let existing_path = std::env::var("PATH").unwrap_or_default();
     let compiler_path = format!("{};{}", bin_dir.display(), existing_path);
 
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+
     let output = Command::new(&gcc_path)
         .arg(&source)
         .arg("-std=gnu11")
@@ -90,6 +93,7 @@ fn run_gcc(gcc_path: PathBuf, source: PathBuf) -> Result<GccOutcome, String> {
         .arg("-o")
         .arg(&temp_output_path)
         .env("PATH", compiler_path)
+        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|error| format!("Failed to start GCC: {}", error))?;
 
@@ -158,23 +162,6 @@ pub async fn analyze_file(
         let gcc_result = gcc_handle
             .join()
             .map_err(|error| format!("GCC analysis task failed: {:?}", error))??;
-
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
-
-        let output = Command::new(&gcc_path)
-            .arg(&source)
-            .arg("-std=gnu11")
-            .arg("-Wall")
-            .arg("-Wextra")
-            .arg("-fanalyzer")
-            .arg("-O0")
-            .arg("-c")
-            .arg("-o")
-            .arg(&temp_output_path)
-            .env("PATH", compiler_path)
-            .creation_flags(CREATE_NO_WINDOW)
-            .output()
-            .map_err(|error| format!("Failed to start GCC: {}", error))?;
 
         let cppcheck_result = cppcheck_handle
             .join()
