@@ -85,7 +85,7 @@
   gap: 8px;
   width: 100%;
   min-height: 30px;
-  padding: 7px 9px;
+  padding: 7px 9px 7px 20px;
   border: 0;
   border-radius: 3px;
   text-align: left;
@@ -105,10 +105,12 @@
 }
 
 .issueSelected {
+  color: var(--color-text-primary);
   background-color: rgba(70, 130, 180, 0.18);
 }
 
 .issueSelected:hover {
+  color: var(--color-text-primary);
   background-color: rgba(70, 130, 180, 0.25);
 }
 
@@ -118,6 +120,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  color: inherit;
 }
 
 .issueLocation {
@@ -125,6 +130,41 @@
   font-size: 10px;
   white-space: nowrap;
   color: var(--color-text-muted);
+}
+
+.sourceBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sourceBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gccSourceBadge {
+  background: rgba(96, 165, 250, 0.14);
+  color: #60a5fa;
+}
+
+.cppcheckSourceBadge {
+  background: rgba(167, 139, 250, 0.14);
+  color: #a78bfa;
+}
+
+.rawOutputItem {
+  color: var(--color-text-muted);
+}
+
+.rawOutputItem:hover {
+  color: var(--color-text-primary);
 }
 
 .listMessage {
@@ -147,6 +187,39 @@
   padding: 18px;
   overflow: auto;
   font-size: 12px;
+}
+
+.rawOutputDetail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.rawOutputHeading {
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
+}
+
+.rawOutput {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .detailHeading {
@@ -224,7 +297,33 @@
   color: var(--color-text-secondary);
 }
 
-.detailSection p {
+.diagnosticList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diagnosticItem {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+}
+
+.diagnosticHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.diagnosticRule {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.diagnosticMessage {
   margin: 0;
   font-size: 11px;
   line-height: 1.6;
@@ -266,31 +365,6 @@
 .highlightLine {
   background: rgba(248, 81, 73, 0.08);
   box-shadow: inset 3px 0 #f06a73;
-}
-
-.rawOutput {
-  margin: 0;
-  padding: 10px;
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background-color: var(--color-surface);
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.rawDetails {
-  margin-top: 18px;
-}
-
-.rawDetails summary {
-  margin-bottom: 8px;
-  font-size: 11px;
-  color: var(--color-text-muted);
-  cursor: pointer;
 }
 
 .emptyState {

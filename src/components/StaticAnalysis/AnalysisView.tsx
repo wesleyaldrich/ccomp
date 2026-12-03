@@ -5,7 +5,6 @@ import {
   CircleAlert,
   TriangleAlert,
   Info,
-  ChevronDown,
   FileCode2,
 } from 'lucide-react';
 
@@ -16,13 +15,23 @@ import { useAnalysisStore } from '../CodeEditor/analysisStore';
 
 import type {
   AnalysisSeverity,
+  AnalysisSource,
 } from '../CodeEditor/analysisStore';
+
+const RAW_GCC_OUTPUT_ID = '__raw_gcc_output__';
+const RAW_CPPCHECK_OUTPUT_ID = '__raw_cppcheck_output__';
 
 function getFileName(path: string): string {
   return path.split(/[\\/]/).pop() || path;
 }
 
-function normalizeDiagnosticPath(path: string): string {
+function normalizeDiagnosticPath(
+  path: string | undefined
+): string {
+  if (!path) {
+    return '';
+  }
+
   return path
     .replace(/^\\\\\?\\/, '')
     .replace(/\\/g, '/')
@@ -60,6 +69,29 @@ function SeverityIcon({
   );
 }
 
+function SourceBadges({
+  sources,
+}: {
+  sources: AnalysisSource[];
+}) {
+  return (
+    <span className={styles.sourceBadges}>
+      {sources.map((source) => (
+        <span
+          key={source}
+          className={`${styles.sourceBadge} ${
+            source === 'gcc'
+              ? styles.gccSourceBadge
+              : styles.cppcheckSourceBadge
+          }`}
+        >
+          {source}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function AnalysisView() {
   const activeFileId = useTabStore(
     (state) => state.activeFileId
@@ -78,7 +110,6 @@ function AnalysisView() {
   );
 
   const [filter, setFilter] = useState('');
-
   const [selectedIssueId, setSelectedIssueId] =
     useState<string | null>(null);
 
@@ -93,8 +124,9 @@ function AnalysisView() {
     (issue) =>
       [
         issue.message,
-        issue.option ?? '',
+        issue.ruleId ?? '',
         issue.severity,
+        issue.sources.join(' '),
         issue.filePath,
         String(issue.line),
       ]
@@ -108,18 +140,22 @@ function AnalysisView() {
       (issue) => issue.id === selectedIssueId
     ) ?? visibleIssues[0];
 
+  const isRawGccOutputSelected =
+    selectedIssueId === RAW_GCC_OUTPUT_ID;
+
+  const isRawCppcheckOutputSelected =
+    selectedIssueId === RAW_CPPCHECK_OUTPUT_ID;
+
   const isCFile = Boolean(
     activeFile?.path &&
-    /\.c$/i.test(activeFile.path)
+      /\.c$/i.test(activeFile.path)
   );
 
   const isStale = Boolean(
     result &&
-    activeFile &&
-    (
-      activeFile.path !== result.filePath ||
-      activeFile.content !== result.sourceSnapshot
-    )
+      activeFile &&
+      (activeFile.path !== result.filePath ||
+        activeFile.content !== result.sourceSnapshot)
   );
 
   const snippetLines =
@@ -127,9 +163,11 @@ function AnalysisView() {
 
   const isSameSource = Boolean(
     selectedIssue &&
-    result &&
-    normalizeDiagnosticPath(selectedIssue.filePath) ===
-      normalizeDiagnosticPath(result.filePath)
+      result &&
+      normalizeDiagnosticPath(
+        selectedIssue.filePath
+      ) ===
+        normalizeDiagnosticPath(result.filePath)
   );
 
   const snippetStart = selectedIssue
@@ -157,26 +195,25 @@ function AnalysisView() {
       'Belum ada hasil. Tutup lalu buka kembali file ini untuk memicu analisis.';
   } else if (result?.status === 'running') {
     emptyMessage =
-      'GCC sedang menganalisis file...';
+      'GCC dan Cppcheck sedang menganalisis file...';
   } else if (result?.status === 'failed') {
     emptyMessage =
-      'Gagal menjalankan analisis. Periksa Raw GCC Output.';
-  } else if (result && !result.success) {
+      'Gagal menjalankan analisis. Periksa Raw GCC Output atau Raw Cppcheck Output.';
+  } else if (
+    result &&
+    !result.success &&
+    !result.cppcheckSuccess
+  ) {
     emptyMessage =
-      'GCC selesai dengan kegagalan. Periksa Raw GCC Output.';
+      'GCC dan Cppcheck selesai dengan kegagalan. Periksa Raw GCC Output atau Raw Cppcheck Output.';
   } else if (
     result &&
     result.issues.length === 0 &&
-    !result.output.trim()
+    !result.gccOutput.trim() &&
+    !result.cppcheckOutput.trim()
   ) {
     emptyMessage =
-      'GCC tidak mengeluarkan diagnostic untuk file ini.';
-  } else if (
-    result &&
-    result.issues.length === 0
-  ) {
-    emptyMessage =
-      'Output tersedia, tetapi belum berhasil diparse. Periksa Raw GCC Output.';
+      'GCC dan Cppcheck tidak mengeluarkan diagnostic untuk file ini.';
   } else if (visibleIssues.length === 0) {
     emptyMessage =
       'Tidak ada issue yang cocok dengan filter.';
@@ -203,8 +240,6 @@ function AnalysisView() {
             className={styles.fileGroup}
             title={activeFile?.path ?? ''}
           >
-            <ChevronDown size={14} />
-
             <FileCode2
               size={16}
               className={styles.infoColor}
@@ -256,6 +291,50 @@ function AnalysisView() {
               {emptyMessage}
             </div>
           )}
+
+          <button
+            type="button"
+            className={`${styles.issueItem} ${styles.rawOutputItem} ${
+              isRawGccOutputSelected
+                ? styles.issueSelected
+                : ''
+            }`}
+            onClick={() =>
+              setSelectedIssueId(RAW_GCC_OUTPUT_ID)
+            }
+            title="Raw GCC Output"
+          >
+            <FileCode2
+              size={15}
+              className={styles.infoColor}
+            />
+
+            <span className={styles.issueMessage}>
+              Raw GCC Output
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.issueItem} ${styles.rawOutputItem} ${
+              isRawCppcheckOutputSelected
+                ? styles.issueSelected
+                : ''
+            }`}
+            onClick={() =>
+              setSelectedIssueId(RAW_CPPCHECK_OUTPUT_ID)
+            }
+            title="Raw Cppcheck Output"
+          >
+            <FileCode2
+              size={15}
+              className={styles.infoColor}
+            />
+
+            <span className={styles.issueMessage}>
+              Raw Cppcheck Output
+            </span>
+          </button>
         </div>
 
         <div className={styles.footer}>
@@ -264,8 +343,10 @@ function AnalysisView() {
             : result?.status === 'failed'
               ? 'Analysis failed'
               : result
-                ? `${result.issues.length} diagnostics · Exit ${
+                ? `${result.issues.length} issues · GCC exit ${
                     result.exitCode ?? '-'
+                  } · Cppcheck exit ${
+                    result.cppcheckExitCode ?? '-'
                   }`
                 : 'Waiting for analysis'}
         </div>
@@ -280,14 +361,37 @@ function AnalysisView() {
           </div>
         )}
 
-        {selectedIssue ? (
+        {isRawGccOutputSelected ? (
+          <div className={styles.rawOutputDetail}>
+            <div className={styles.rawOutputHeading}>
+              Raw GCC Output
+            </div>
+
+            <pre className={styles.rawOutput}>
+              {result?.gccOutput ||
+                'GCC tidak mengeluarkan diagnostic.'}
+            </pre>
+          </div>
+        ) : isRawCppcheckOutputSelected ? (
+          <div className={styles.rawOutputDetail}>
+            <div className={styles.rawOutputHeading}>
+              Raw Cppcheck Output
+            </div>
+
+            <pre className={styles.rawOutput}>
+              {result?.cppcheckOutput ||
+                'Cppcheck tidak mengeluarkan diagnostic.'}
+            </pre>
+          </div>
+        ) : selectedIssue ? (
           <>
             <div className={styles.detailHeading}>
               <span
                 className={`${styles.severityBadge} ${
                   selectedIssue.severity === 'error'
                     ? styles.errorBadge
-                    : selectedIssue.severity === 'warning'
+                    : selectedIssue.severity ===
+                        'warning'
                       ? styles.warningBadge
                       : styles.infoBadge
                 }`}
@@ -299,6 +403,10 @@ function AnalysisView() {
                 {selectedIssue.severity}
               </span>
 
+              <SourceBadges
+                sources={selectedIssue.sources}
+              />
+
               <span className={styles.detailTitle}>
                 {selectedIssue.message}
               </span>
@@ -309,37 +417,99 @@ function AnalysisView() {
                 Location
               </span>
 
-              <span title={selectedIssue.filePath}>
-                {getFileName(selectedIssue.filePath)}
+              <span
+                title={selectedIssue.filePath}
+              >
+                {getFileName(
+                  selectedIssue.filePath
+                )}
                 {' '}[Ln {selectedIssue.line}, Col{' '}
                 {selectedIssue.column}]
               </span>
             </div>
 
-            {/* {selectedIssue.option && (
+            {selectedIssue.ruleId && (
               <div className={styles.metadataRow}>
                 <span className={styles.muted}>
-                  Rule
+                  Category
                 </span>
 
                 <code>
-                  {selectedIssue.option}
+                  {selectedIssue.ruleId}
                 </code>
               </div>
-            )} */}
+            )}
 
-            <section className={styles.detailSection}>
-              <h3>Diagnostic</h3>
-              <p>{selectedIssue.message}</p>
+            <section
+              className={styles.detailSection}
+            >
+              <h3>Diagnostics</h3>
+
+              <div
+                className={styles.diagnosticList}
+              >
+                {selectedIssue.diagnostics.map(
+                  (diagnostic) => (
+                    <div
+                      key={diagnostic.id}
+                      className={
+                        styles.diagnosticItem
+                      }
+                    >
+                      <div
+                        className={
+                          styles.diagnosticHeader
+                        }
+                      >
+                        <span
+                          className={`${
+                            styles.sourceBadge
+                          } ${
+                            diagnostic.source ===
+                            'gcc'
+                              ? styles.gccSourceBadge
+                              : styles
+                                  .cppcheckSourceBadge
+                          }`}
+                        >
+                          {diagnostic.source}
+                        </span>
+
+                        <span
+                          className={
+                            styles.diagnosticRule
+                          }
+                        >
+                          {diagnostic.ruleId ??
+                            'No rule'}
+                        </span>
+                      </div>
+
+                      <p
+                        className={
+                          styles.diagnosticMessage
+                        }
+                      >
+                        {diagnostic.message}
+                      </p>
+                    </div>
+                  )
+                )}
+              </div>
             </section>
 
             {isSameSource &&
               selectedIssue.line > 0 &&
-              selectedIssue.line <= snippetLines.length && (
-                <section className={styles.detailSection}>
+              selectedIssue.line <=
+                snippetLines.length && (
+                <section
+                  className={styles.detailSection}
+                >
                   <h3>Code Snippet</h3>
 
-                  <div className={styles.codeSnippet}>
+                  <div
+                    className={styles.codeSnippet}
+                  >
                     {snippetLines
                       .slice(
                         snippetStart - 1,
@@ -352,13 +522,20 @@ function AnalysisView() {
                         return (
                           <div
                             key={lineNumber}
-                            className={`${styles.codeLine} ${
-                              lineNumber === selectedIssue.line
+                            className={`${
+                              styles.codeLine
+                            } ${
+                              lineNumber ===
+                              selectedIssue.line
                                 ? styles.highlightLine
                                 : ''
                             }`}
                           >
-                            <span className={styles.lineNumber}>
+                            <span
+                              className={
+                                styles.lineNumber
+                              }
+                            >
                               {lineNumber}
                             </span>
 
@@ -371,14 +548,6 @@ function AnalysisView() {
                   </div>
                 </section>
               )}
-
-            <section className={styles.detailSection}>
-              <h3>GCC Details</h3>
-
-              <pre className={styles.rawOutput}>
-                {selectedIssue.raw}
-              </pre>
-            </section>
           </>
         ) : (
           <div className={styles.emptyState}>
@@ -386,26 +555,6 @@ function AnalysisView() {
             <span>{emptyMessage}</span>
           </div>
         )}
-
-        {result &&
-          result.status !== 'running' && (
-            <details
-              className={styles.rawDetails}
-              open={
-                result.status === 'failed' ||
-                !result.success
-              }
-            >
-              <summary>
-                Raw GCC Output
-              </summary>
-
-              <pre className={styles.rawOutput}>
-                {result.output ||
-                  'GCC tidak mengeluarkan diagnostic.'}
-              </pre>
-            </details>
-          )}
       </div>
     </div>
   );
