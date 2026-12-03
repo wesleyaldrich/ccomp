@@ -159,6 +159,23 @@ pub async fn analyze_file(
             .join()
             .map_err(|error| format!("GCC analysis task failed: {:?}", error))??;
 
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+        let output = Command::new(&gcc_path)
+            .arg(&source)
+            .arg("-std=gnu11")
+            .arg("-Wall")
+            .arg("-Wextra")
+            .arg("-fanalyzer")
+            .arg("-O0")
+            .arg("-c")
+            .arg("-o")
+            .arg(&temp_output_path)
+            .env("PATH", compiler_path)
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|error| format!("Failed to start GCC: {}", error))?;
+
         let cppcheck_result = cppcheck_handle
             .join()
             .map_err(|error| {
