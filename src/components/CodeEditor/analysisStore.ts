@@ -30,6 +30,18 @@ export interface AnalysisIssue {
 }
 
 
+export interface CppcheckIssue {
+  id: string;
+  filePath: string;
+  line: number;
+  column: number;
+  severity: string;
+  message: string;
+  option: string | null;
+  source: string;
+  raw: string;
+}
+
 export interface FileAnalysis {
   fileId: string;
   filePath: string;
@@ -40,6 +52,7 @@ export interface FileAnalysis {
   cppcheckOutput: string;
   cppcheckExitCode: number | null;
   cppcheckSuccess: boolean;
+  cppcheckIssues?: CppcheckIssue[];
   issues: AnalysisIssue[];
   sourceSnapshot: string;
 }

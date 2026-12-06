@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Layout,
   TabNode,
@@ -18,7 +18,9 @@ import { confirmCloseDirtyTab, consumeEditorFocusRequest, saveFile } from './fil
 import { schedulePersist } from './session';
 import styles from './CodeEditor.module.css';
 import { invoke } from '@tauri-apps/api/core';
-import { analyzeActiveFile } from './analysisActions';
+import { analyzeActiveFile, reapplyAnalysisRules } from './analysisActions';
+import { AppSettings, DEFAULT_SETTINGS } from '../../features/Settings/settingsTypes';
+import { loadAppSettings } from '../../features/Settings/useSettingsStore';
 
 function EditorTab({ fileId }: { fileId: string }) {
   const file = useTabStore((s) => s.openFiles.get(fileId));
@@ -223,6 +225,70 @@ function TabLabel({
 }
 
 export default function CodeEditor() {
+  const openFiles = useTabStore((s) => s.openFiles);
+
+  const [autoSaveConfig, setAutoSaveConfig] = useState<{
+    autoSave: boolean;
+    autoSaveDelayMs: number;
+  }>({
+    autoSave: DEFAULT_SETTINGS.general.autoSave,
+    autoSaveDelayMs: DEFAULT_SETTINGS.general.autoSaveDelayMs,
+  });
+
+  useEffect(() => {
+    let mounted = true;
+
+    loadAppSettings().then((settings) => {
+      if (!mounted) return;
+      setAutoSaveConfig({
+        autoSave: settings.general.autoSave,
+        autoSaveDelayMs: settings.general.autoSaveDelayMs,
+      });
+    });
+
+    const handleSettingsUpdated = (e: Event) => {
+      const updated = (e as CustomEvent<AppSettings>).detail;
+      if (!updated) return;
+
+      setAutoSaveConfig({
+        autoSave: updated.general.autoSave,
+        autoSaveDelayMs: updated.general.autoSaveDelayMs,
+      });
+
+      void reapplyAnalysisRules(updated);
+    };
+
+    window.addEventListener('onSettingsUpdated', handleSettingsUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener('onSettingsUpdated', handleSettingsUpdated);
+    };
+  }, []);
+
+  // Auto Save
+  useEffect(() => {
+    if (!autoSaveConfig.autoSave) return;
+
+    const dirtyFiles = Array.from(openFiles.values()).filter(
+      (file) => Boolean(file.path) && !file.error && isDirty(file)
+    );
+
+    if (dirtyFiles.length === 0) return;
+
+    const timer = window.setTimeout(() => {
+      const latestOpenFiles = useTabStore.getState().openFiles;
+
+      for (const candidate of dirtyFiles) {
+        const current = latestOpenFiles.get(candidate.id);
+        if (current && current.path && !current.error && isDirty(current)) {
+          void saveFile(current.id);
+        }
+      }
+    }, autoSaveConfig.autoSaveDelayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [openFiles, autoSaveConfig.autoSave, autoSaveConfig.autoSaveDelayMs]);
+
   useEffect(() => {
     if (!document.getElementById('ccomp-search-highlight-style')) {
       const style = document.createElement('style');

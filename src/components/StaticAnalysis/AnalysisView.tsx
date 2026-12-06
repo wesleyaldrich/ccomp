@@ -12,11 +12,13 @@ import styles from './AnalysisView.module.css';
 
 import { useTabStore } from '../CodeEditor/useTabStore';
 import { useAnalysisStore } from '../CodeEditor/analysisStore';
+import { reapplyAnalysisRules } from '../CodeEditor/analysisActions';
 
 import type {
   AnalysisSeverity,
   AnalysisSource,
 } from '../CodeEditor/analysisStore';
+import { AppSettings } from '../../features/Settings/settingsTypes';
 
 const RAW_GCC_OUTPUT_ID = '__raw_gcc_output__';
 const RAW_CPPCHECK_OUTPUT_ID = '__raw_cppcheck_output__';
@@ -117,6 +119,18 @@ function AnalysisView() {
     setFilter('');
     setSelectedIssueId(null);
   }, [activeFileId]);
+
+  useEffect(() => {
+    const handleSettingsUpdated = (event: Event) => {
+      const updated = (event as CustomEvent<AppSettings>).detail;
+      void reapplyAnalysisRules(updated);
+    };
+
+    window.addEventListener('onSettingsUpdated', handleSettingsUpdated);
+    return () => {
+      window.removeEventListener('onSettingsUpdated', handleSettingsUpdated);
+    };
+  }, []);
 
   const query = filter.trim().toLowerCase();
 
