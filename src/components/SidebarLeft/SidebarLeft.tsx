@@ -127,12 +127,6 @@ function SidebarLeft({ onSelectFile }: SidebarLeftProps) {
                         active={isBottomBarOpen && !isSettingsOpen}
                         onClick={handleToggleBottomBar}
                     />
-                    <MenuIcon
-                        icon={<SettingsIcon />}
-                        iconActive={<SettingsIconActive />}
-                        active={isSettingsOpen}
-                        onClick={handleToggleSettings}
-                    />
                     {/* Static Analysis */}
                     <div title="Static Analysis">
                         <MenuIcon
@@ -142,6 +136,12 @@ function SidebarLeft({ onSelectFile }: SidebarLeftProps) {
                             onClick={handleToggleAnalysis}
                         />
                     </div>
+                    <MenuIcon
+                        icon={<SettingsIcon />}
+                        iconActive={<SettingsIconActive />}
+                        active={isSettingsOpen}
+                        onClick={handleToggleSettings}
+                    />
                 </div>
                 
             </div>
