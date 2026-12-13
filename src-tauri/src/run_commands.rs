@@ -28,9 +28,12 @@ pub async fn run_code(
     if !source
         .extension()
         .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("c"))
+        .is_some_and(|ext| {
+            ext.eq_ignore_ascii_case("c")
+                || ext.eq_ignore_ascii_case("cpp")
+        })
     {
-        return Err("Only C source files are supported.".to_string());
+        return Err("Only C and C++ source files are supported.".to_string());
     }
 
     // Resolve compiler executable

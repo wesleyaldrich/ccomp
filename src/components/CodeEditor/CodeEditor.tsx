@@ -23,7 +23,8 @@ import { AppSettings, DEFAULT_SETTINGS } from '../../features/Settings/settingsT
 import { loadAppSettings } from '../../features/Settings/useSettingsStore';
 import { resolveResource } from '@tauri-apps/api/path';
 
-const COMPILER_PATH = 'toolchains/windows-x86_64/mingw64/bin/g++.exe';
+const GCC_PATH = 'toolchains/windows-x86_64/mingw64/bin/gcc.exe';
+const GPP_PATH = 'toolchains/windows-x86_64/mingw64/bin/g++.exe';
 
 function EditorTab({ fileId }: { fileId: string }) {
   const file = useTabStore((s) => s.openFiles.get(fileId));
@@ -388,7 +389,24 @@ export default function CodeEditor() {
     }
 
     try {
-      const compilerPath = await resolveResource(COMPILER_PATH);
+      const extension = file.path.split('.').pop()?.toLowerCase();
+
+      let compilerResource: string;
+
+      switch (extension) {
+        case 'c':
+          compilerResource = GCC_PATH;
+          break;
+
+        case 'cpp':
+          compilerResource = GPP_PATH;
+          break;
+
+        default:
+          throw new Error('Unsupported source file extension.');
+      }
+
+      const compilerPath = await resolveResource(compilerResource);
 
       console.log('Used compiler path:', compilerPath);
 
