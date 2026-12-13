@@ -2,8 +2,6 @@
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use tauri::path::BaseDirectory;
-use tauri::{AppHandle, Manager};
 
 // Remove Windows extended-length path prefix when present.
 fn normalize_windows_path(path: PathBuf) -> PathBuf {
@@ -17,8 +15,8 @@ fn normalize_windows_path(path: PathBuf) -> PathBuf {
 
 #[tauri::command]
 pub async fn run_code(
-    app: AppHandle,
     file_path: String,
+    compiler_path: String,
 ) -> Result<String, String> {
     let source = PathBuf::from(&file_path);
 
@@ -35,26 +33,19 @@ pub async fn run_code(
         return Err("Only C source files are supported.".to_string());
     }
 
-    // Always resolve GCC from Tauri resources.
-    // This works in both development and production.
-    let relative_gcc_path =
-        "toolchains/windows-x86_64/mingw64/bin/gcc.exe";
+    // Resolve compiler executable
+    let compiler_path =
+        normalize_windows_path(PathBuf::from(compiler_path));
 
-    let gcc_path = app
-        .path()
-        .resolve(relative_gcc_path, BaseDirectory::Resource)
-        .map_err(|e| format!("Failed to resolve GCC: {}", e))?;
-
-    let gcc_path = normalize_windows_path(gcc_path);
-
-    if !gcc_path.is_file() {
+    if !compiler_path.is_file() {
         return Err(format!(
-            "GCC executable does not exist: {}",
-            gcc_path.display()
+            "Compiler executable does not exist: {}",
+            compiler_path.display()
         ));
     }
 
     let executable = source.with_extension("exe");
+
     let working_dir = source
         .parent()
         .unwrap_or(Path::new("."))
@@ -62,21 +53,19 @@ pub async fn run_code(
 
     // Perform compilation and execution outside the main thread.
     tauri::async_runtime::spawn_blocking(move || {
-        let bin_dir = gcc_path
+        let bin_dir = compiler_path
             .parent()
-            .ok_or("Invalid GCC installation directory.")?;
-
-        let mingw_dir = bin_dir.parent().unwrap();
+            .ok_or("Invalid compiler installation directory.")?;
 
         let existing_path = std::env::var("PATH").unwrap_or_default();
-        let compiler_path =
+
+        let compiler_env_path =
             format!("{};{}", bin_dir.display(), existing_path);
 
         const CREATE_NO_WINDOW: u32 = 0x08000000;
 
         // Compile
-        let output = Command::new(&gcc_path)
-            .arg(format!("-B{}/", mingw_dir.display()))
+        let output = Command::new(&compiler_path)
             .arg(&source)
             .arg("-std=gnu11")
             .arg("-O2")
@@ -84,13 +73,17 @@ pub async fn run_code(
             .arg("-Wextra")
             .arg("-o")
             .arg(&executable)
-            .env("PATH", compiler_path)
+            .env("PATH", compiler_env_path)
             .creation_flags(CREATE_NO_WINDOW)
             .output()
-            .map_err(|e| format!("Failed to start GCC: {}", e))?;
+            .map_err(|e| {
+                format!("Failed to start compiler: {}", e)
+            })?;
 
         if !output.status.success() {
-            return Err(String::from_utf8_lossy(&output.stderr).to_string());
+            return Err(
+                String::from_utf8_lossy(&output.stderr).to_string()
+            );
         }
 
         // Launch executable in a new CMD window.
@@ -104,7 +97,9 @@ pub async fn run_code(
             .current_dir(&working_dir)
             .creation_flags(CREATE_NEW_CONSOLE)
             .spawn()
-            .map_err(|e| format!("Failed to launch executable: {}", e))?;
+            .map_err(|e| {
+                format!("Failed to launch executable: {}", e)
+            })?;
 
         Ok(format!(
             "Compilation successful: {}",

@@ -21,6 +21,9 @@ import { invoke } from '@tauri-apps/api/core';
 import { analyzeActiveFile, reapplyAnalysisRules } from './analysisActions';
 import { AppSettings, DEFAULT_SETTINGS } from '../../features/Settings/settingsTypes';
 import { loadAppSettings } from '../../features/Settings/useSettingsStore';
+import { resolveResource } from '@tauri-apps/api/path';
+
+const COMPILER_PATH = 'toolchains/windows-x86_64/mingw64/bin/g++.exe';
 
 function EditorTab({ fileId }: { fileId: string }) {
   const file = useTabStore((s) => s.openFiles.get(fileId));
@@ -372,10 +375,10 @@ export default function CodeEditor() {
       console.log('Active file not found.');
       return;
     }
-    
+
     // Kalo misal ada error, isi filenya kosongan, jadi jangan ada logic run
     if (file.error) {
-      console.warn("Running file with error is not allowed.")
+      console.warn('Running file with error is not allowed.');
       return;
     }
 
@@ -384,16 +387,25 @@ export default function CodeEditor() {
       return;
     }
 
-    const result = await invoke<string>('run_code', {
-      filePath: file.path,
-    });
+    try {
+      const compilerPath = await resolveResource(COMPILER_PATH);
 
-    console.log(result);
+      console.log('Used compiler path:', compilerPath);
+
+      const result = await invoke<string>('run_code', {
+        filePath: file.path,
+        compilerPath: compilerPath,
+      });
+
+      console.log(result);
+    } catch (error) {
+      console.error('Failed to run code:', error);
+    }
   };
 
   const handleAnalyze = async () => {
-  await analyzeActiveFile();
-};
+    await analyzeActiveFile();
+  };
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
