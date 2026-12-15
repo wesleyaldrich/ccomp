@@ -1,9 +1,8 @@
-use std::path::{Path, PathBuf};
+use std::path::{PathBuf};
 use std::process::{Command, Stdio};
 use std::io::Write;
 use std::time::Instant;
-use tauri::path::BaseDirectory;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle};
 use std::os::windows::process::CommandExt;
 
 // To suppress cmd window creation
@@ -17,7 +16,7 @@ fn normalize_windows_path(path: PathBuf) -> PathBuf {
     }
 }
 
-pub fn compile_c_code(app: &AppHandle, file_path: &str) -> Result<(PathBuf, String), String> {
+pub fn compile_c_code(_app: &AppHandle, file_path: &str) -> Result<(PathBuf, String), String> {
     let source = PathBuf::from(file_path);
 
     if !source.is_file() {
@@ -122,13 +121,14 @@ fn get_process_memory_usage(process_handle: std::os::windows::io::RawHandle) -> 
         PeakPagefileUsage: usize,
     }
 
+    #[link(name = "Psapi")]
     unsafe extern "system" {
-        fn GetProcessMemoryInfo(
-            hProcess: *mut c_void,
-            ppsmemCounters: *mut PROCESS_MEMORY_COUNTERS,
-            cb: u32,
-        ) -> i32;
-    }
+    fn GetProcessMemoryInfo(
+        hProcess: *mut c_void,
+        ppsmemCounters: *mut PROCESS_MEMORY_COUNTERS,
+        cb: u32,
+    ) -> i32;
+}
 
     let mut counters = PROCESS_MEMORY_COUNTERS {
         cb: std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32,
