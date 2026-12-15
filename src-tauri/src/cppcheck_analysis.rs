@@ -82,8 +82,7 @@ pub fn normalize_windows_path(path: PathBuf) -> PathBuf {
 }
 
 pub fn resolve_cppcheck_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let relative_cppcheck_path =
-        "toolchains/windows-x86_64/mingw64/bin/cppcheck.exe";
+    let relative_cppcheck_path = "toolchains/windows-x86_64/cppcheck/cppcheck.exe";
 
     let cppcheck_path = app
         .path()

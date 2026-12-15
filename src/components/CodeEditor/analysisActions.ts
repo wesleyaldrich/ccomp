@@ -1289,6 +1289,11 @@ export async function analyzeFile(
       '[ANALYZE] Gagal menjalankan analisis:',
       error
     );
+    
+    console.error('[ANALYZE ERROR TYPE]', typeof error);
+    console.error('[ANALYZE ERROR DETAIL]', error);
+    console.error('[ANALYZE ERROR STRING]', String(error));
+    console.error('[ANALYZE ERROR JSON]', JSON.stringify(error));
 
     return false;
   } finally {

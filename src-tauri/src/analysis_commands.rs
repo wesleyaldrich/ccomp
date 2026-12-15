@@ -5,7 +5,7 @@ use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
 
 use crate::cppcheck_analysis::{self, CppcheckIssue};
-use std::os::windows::process::CommandExt;
+
 
 #[derive(Serialize)]
 pub struct AnalysisResult {
@@ -50,50 +50,95 @@ fn create_temp_output_path(source: &Path) -> PathBuf {
     ))
 }
 
+fn gcc_command(gcc_path: &Path) -> Command {
+    let existing_path = std::env::var("PATH").unwrap_or_default();
+
+
+    let compiler_path = match gcc_path.parent() {
+        Some(bin_dir) if !bin_dir.as_os_str().is_empty() => {
+            format!("{};{}", bin_dir.display(), existing_path)
+        }
+        _ => existing_path,
+    };
+
+
+    let mut command = Command::new(gcc_path);
+    command.env("PATH", compiler_path).env("LC_ALL", "C");
+    command
+}
+
 fn resolve_gcc_path(app: &AppHandle) -> Result<PathBuf, String> {
     let relative_gcc_path = "toolchains/windows-x86_64/mingw64/bin/gcc.exe";
 
-    let gcc_path = app
+
+    if let Ok(resolved) = app
         .path()
         .resolve(relative_gcc_path, BaseDirectory::Resource)
-        .map_err(|error| format!("Failed to resolve GCC: {}", error))?;
+    {
+        let bundled = normalize_windows_path(resolved);
 
-    let gcc_path = normalize_windows_path(gcc_path);
 
-    if !gcc_path.is_file() {
-        return Err(format!(
-            "GCC executable does not exist: {}",
-            gcc_path.display()
-        ));
+        if bundled.is_file() {
+            return Ok(bundled);
+        }
     }
 
-    Ok(gcc_path)
+
+    let system_gcc = Command::new("gcc").arg("--version").output();
+
+
+    match system_gcc {
+        Ok(output) if output.status.success() => Ok(PathBuf::from("gcc")),
+        _ => Err(
+            "GCC tidak ditemukan. Install ulang CComp dan centang GCC Toolchain, \
+             atau install GCC dan tambahkan ke PATH."
+                .to_string(),
+        ),
+    }
+}
+
+
+fn gcc_major_version(gcc_path: &Path) -> Option<u32> {
+    let output = gcc_command(gcc_path).arg("-dumpversion").output().ok()?;
+
+
+    if !output.status.success() {
+        return None;
+    }
+
+    String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .split('.')
+        .next()?
+        .parse()
+        .ok()
 }
 
 fn run_gcc(gcc_path: PathBuf, source: PathBuf) -> Result<GccOutcome, String> {
     let temp_output_path = create_temp_output_path(&source);
 
-    let bin_dir = gcc_path
-        .parent()
-        .ok_or_else(|| "Invalid GCC installation directory.".to_string())?;
 
-    let existing_path = std::env::var("PATH").unwrap_or_default();
-    let compiler_path = format!("{};{}", bin_dir.display(), existing_path);
+    let supports_analyzer = gcc_major_version(&gcc_path)
+        .map(|major| major >= 10)
+        .unwrap_or(false);
 
-    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    let mut command = gcc_command(&gcc_path);
 
-    let output = Command::new(&gcc_path)
+    command
         .arg(&source)
         .arg("-std=gnu11")
         .arg("-Wall")
-        .arg("-Wextra")
-        .arg("-fanalyzer")
+        .arg("-Wextra");
+
+    if supports_analyzer {
+        command.arg("-fanalyzer");
+    }
+
+    let output = command
         .arg("-O0")
         .arg("-c")
         .arg("-o")
         .arg(&temp_output_path)
-        .env("PATH", compiler_path)
-        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|error| format!("Failed to start GCC: {}", error))?;
 
@@ -142,19 +187,18 @@ pub async fn analyze_file(
     let gcc_path = resolve_gcc_path(&app)?;
     let cppcheck_path = cppcheck_analysis::resolve_cppcheck_path(&app)?;
 
-    let gcc_path_for_thread = gcc_path.clone();
-    let cppcheck_path_for_thread = cppcheck_path.clone();
+
     let source_for_gcc = source.clone();
     let source_for_cppcheck = source.clone();
 
     tauri::async_runtime::spawn_blocking(move || {
         let gcc_handle = std::thread::spawn(move || {
-            run_gcc(gcc_path_for_thread, source_for_gcc)
+            run_gcc(gcc_path, source_for_gcc)
         });
 
         let cppcheck_handle = std::thread::spawn(move || {
             cppcheck_analysis::run_cppcheck(
-                &cppcheck_path_for_thread,
+                &cppcheck_path,
                 &source_for_cppcheck,
             )
         });
