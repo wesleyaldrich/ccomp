@@ -527,6 +527,16 @@ Section "GCC Toolchain (MinGW-w64)" SecGcc
 SectionEnd
 
 Function CheckGccPre
+  StrCpy $R0 0
+  hide_loop:
+    ${If} $R0 >= ${SecApp}
+      Goto hide_done
+    ${EndIf}
+    SectionSetText $R0 ""
+    IntOp $R0 $R0 + 1
+    Goto hide_loop
+  hide_done:
+
   nsExec::ExecToStack 'gcc --version'
   Pop $0
   Pop $1
@@ -534,6 +544,10 @@ Function CheckGccPre
     !insertmacro UnselectSection ${SecGcc}
   ${Else}
     !insertmacro SelectSection ${SecGcc}
+  ${EndIf}
+
+  ${If} $PassiveMode = 1
+    Abort
   ${EndIf}
 FunctionEnd
 

@@ -39,6 +39,7 @@
       "nsis": {
         "template": "./windows/installer.nsi",
         "installerHooks": "./windows/hooks.nsh",
+        "installerIcon": "icons/icon.ico",
         "installerTarget": "x86-unicode"
       }
     }
