@@ -98,7 +98,7 @@ export async function openFileFromDisk(filePath: string) {
         content = await invoke<string>('read_file_content', { filePath });
     } catch (err) {
         error = String(err);
-        console.error('Gagal membuka file:', err);
+        console.error('Failed to open file:', err);
     }
 
     const title = basename(filePath);
@@ -175,8 +175,8 @@ export async function saveFile(id: string): Promise<boolean> {
 
     return true;
   } catch (err) {
-    console.error('Gagal menyimpan file:', err);
-    await message(String(err), { title: 'Gagal menyimpan file', kind: 'error' });
+    console.error('Failed to save file:', err);
+    await message(String(err), { title: 'Failed to save file', kind: 'error' });
     return false;
   } finally {
     saving.delete(id);

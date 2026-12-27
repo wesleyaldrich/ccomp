@@ -196,30 +196,30 @@ function AnalysisView() {
     : 1;
 
   let emptyMessage =
-    'Pilih file .c untuk melihat hasil analisis.';
+    'Select a .c file to view analysis results.';
 
   if (activeFile && !activeFile.path) {
     emptyMessage =
-      'File ini belum memiliki lokasi di disk.';
+      'This file has not been saved to disk yet.';
   } else if (activeFile && !isCFile) {
     emptyMessage =
-      'Static analysis saat ini hanya untuk file .c.';
+      'Static analysis is currently only available for .c files.';
   } else if (isCFile && !result) {
     emptyMessage =
-      'Belum ada hasil. Tutup lalu buka kembali file ini untuk memicu analisis.';
+      'No results yet. Close and reopen this file to trigger analysis.';
   } else if (result?.status === 'running') {
     emptyMessage =
-      'GCC dan Cppcheck sedang menganalisis file...';
+      'GCC and Cppcheck are analyzing the file...';
   } else if (result?.status === 'failed') {
     emptyMessage =
-      'Gagal menjalankan analisis. Periksa Raw GCC Output atau Raw Cppcheck Output.';
+      'Failed to run analysis. Check Raw GCC Output or Raw Cppcheck Output.';
   } else if (
     result &&
     !result.success &&
     !result.cppcheckSuccess
   ) {
     emptyMessage =
-      'GCC dan Cppcheck selesai dengan kegagalan. Periksa Raw GCC Output atau Raw Cppcheck Output.';
+      'GCC and Cppcheck finished with errors. Check Raw GCC Output or Raw Cppcheck Output.';
   } else if (
     result &&
     result.issues.length === 0 &&
@@ -227,10 +227,10 @@ function AnalysisView() {
     !result.cppcheckOutput.trim()
   ) {
     emptyMessage =
-      'GCC dan Cppcheck tidak mengeluarkan diagnostic untuk file ini.';
+      'GCC and Cppcheck reported no diagnostics for this file.';
   } else if (visibleIssues.length === 0) {
     emptyMessage =
-      'Tidak ada issue yang cocok dengan filter.';
+      'No issues match the filter.';
   }
 
   return (
@@ -369,9 +369,9 @@ function AnalysisView() {
       <div className={styles.detailPanel}>
         {isStale && (
           <div className={styles.staleNotice}>
-            Kode atau lokasi file sudah berubah.
-            Hasil ini berasal dari snapshot sebelumnya,
-            bukan perubahan editor terbaru.
+            The code or file location has changed.
+            These results are from the previous snapshot,
+            not the latest editor changes.
           </div>
         )}
 
@@ -383,7 +383,7 @@ function AnalysisView() {
 
             <pre className={styles.rawOutput}>
               {result?.gccOutput ||
-                'GCC tidak mengeluarkan diagnostic.'}
+                'GCC reported no diagnostics.'}
             </pre>
           </div>
         ) : isRawCppcheckOutputSelected ? (
@@ -394,7 +394,7 @@ function AnalysisView() {
 
             <pre className={styles.rawOutput}>
               {result?.cppcheckOutput ||
-                'Cppcheck tidak mengeluarkan diagnostic.'}
+                'Cppcheck reported no diagnostics.'}
             </pre>
           </div>
         ) : selectedIssue ? (

@@ -36,7 +36,7 @@ async function persistNow() {
     await store.set('activePath', activePath);
     await store.save();
   } catch (err) {
-    console.error('Gagal menyimpan sesi:', err);
+    console.error('Failed to save session:', err);
   }
 }
 
@@ -62,7 +62,7 @@ async function doRestore() {
       if (id) flexlayoutModel.doAction(Actions.selectTab(id));
     }
   } catch (err) {
-    console.error('Gagal memulihkan sesi:', err);
+    console.error('Failed to restore session:', err);
   }
 }
 

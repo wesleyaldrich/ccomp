@@ -40,7 +40,7 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
                     setTestCases([{ id: crypto.randomUUID(), input: '', expectedOutput: '' }]);
                 }
             } catch (e) {
-                console.error("Gagal memuat test cases dari disk", e);
+                console.error("Failed to load test cases from disk", e);
                 setTestCases([{ id: crypto.randomUUID(), input: '', expectedOutput: '' }]);
             } finally {
                 setIsLoaded(true);
@@ -90,7 +90,7 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
     async function runSingleTest(tc: TestCase, index: number) {
         const filePath = getActiveFilePath();
         if (!filePath) {
-            alert('Buka dan simpan file C terlebih dahulu sebelum menjalankan test case.');
+            alert('Please open and save a C file before running a test case.');
             return;
         }
 
@@ -109,7 +109,7 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
                 } 
             }));
         } catch (err) {
-            alert(`Gagal menjalankan test case: ${err}`);
+            alert(`Failed to run test case: ${err}`);
         } finally {
             setRunningId(null);
         }
@@ -119,7 +119,7 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
     async function runAllTests() {
         const filePath = getActiveFilePath();
         if (!filePath) {
-            alert('Buka dan simpan file C terlebih dahulu sebelum menjalankan test case.');
+            alert('Please open and save a C file before running test cases.');
             return;
         }
 
@@ -139,7 +139,7 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
                 } 
             }));
         } catch (err) {
-            alert(`Gagal menjalankan semua test case: ${err}`);
+            alert(`Failed to run all test cases: ${err}`);
         } finally {
             setRunningId(null);
         }

@@ -120,7 +120,7 @@ function EditorTab({ fileId }: { fileId: string }) {
   }, [file?.path]);
 
   if (!file) {
-    return <div style={{ color: '#aaa', padding: 16 }}>Memuat file...</div>;
+    return <div style={{ color: '#aaa', padding: 16 }}>Loading file...</div>;
   }
 
   // If there is error (such as when the file is not UTF-8)
@@ -143,7 +143,7 @@ function EditorTab({ fileId }: { fileId: string }) {
       onChange={(value) => {
       const content = value ?? '';
 
-      console.log('[EDITOR] Isi berubah:', {
+      console.log('[EDITOR] Content changed:', {
         id: file.id,
         title: file.title,
         contentLength: content.length,
@@ -155,7 +155,7 @@ function EditorTab({ fileId }: { fileId: string }) {
         .getState()
         .openFiles.get(file.id);
 
-      console.log('[STORE] Setelah updateContent:', {
+      console.log('[STORE] After updateContent:', {
         id: file.id,
         contentLength: storedFile?.content.length,
       });

@@ -83,7 +83,7 @@ function TitleBar() {
             setFlatFiles(flatten(data));
           }
         } catch (err) {
-          console.error("Gagal memuat file explorer untuk pencarian:", err);
+          console.error("Failed to load explorer files for search:", err);
         }
       };
       

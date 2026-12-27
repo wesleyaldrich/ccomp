@@ -65,7 +65,7 @@ export function Explorer({ onSelectFile }: ExplorerProps) {
           setFileTree(data);
         }
       } catch (err) {
-        console.error('Gagal memuat state workspace dari store:', err);
+        console.error('Failed to load workspace state from store:', err);
       } finally {
         setIsLoaded(true);
       }
@@ -83,7 +83,7 @@ export function Explorer({ onSelectFile }: ExplorerProps) {
         await store.set('workspacePath', workspacePath);
         await store.save();
       } catch (err) {
-        console.error('Gagal menyimpan workspacePath ke store:', err);
+        console.error('Failed to save workspacePath to store:', err);
       }
     }
 
@@ -107,7 +107,7 @@ export function Explorer({ onSelectFile }: ExplorerProps) {
       const data = await invoke<FileNode[]>('read_workspace_tree', { dirPath: path });
       setFileTree(data);
     } catch (err) {
-      console.error('Gagal memuat folder workspace:', err);
+      console.error('Failed to load workspace folder:', err);
     }
   }
 
@@ -169,7 +169,7 @@ function openCreateModal(type: 'file' | 'folder', node?: FileNode) {
       closeTabsForPath(nodeToDelete.path); // tutup tab file yang ikut terhapus
       await refreshTree();
     } catch (err) {
-      alert(`Gagal menghapus item: ${err}`);
+      alert(`Failed to delete item: ${err}`);
     } finally {
       setModalType(null);
       setNodeToDelete(null);
@@ -203,7 +203,7 @@ async function handleRenameSubmit() {
     handlePathRenamed(nodeToRename.path, newPath); // update path & nama tab yang terbuka
     await refreshTree();
   } catch (err) {
-    alert(`Gagal mengubah nama: ${err}`);
+    alert(`Failed to rename item: ${err}`);
   } finally {
     setModalType(null);
     setNodeToRename(null);
@@ -320,7 +320,7 @@ async function handleModalSubmit() {
       onSelectFile?.(createdFilePath);
     }
   } catch (err) {
-    alert(`Gagal membuat ${modalType}: ${err}`);
+    alert(`Failed to create ${modalType}: ${err}`);
   } finally {
     setModalType(null);
     setInputName('');

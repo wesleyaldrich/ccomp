@@ -1286,7 +1286,7 @@ export async function analyzeFile(
     );
 
     console.error(
-      '[ANALYZE] Gagal menjalankan analisis:',
+      '[ANALYZE] Failed to run analysis:',
       error
     );
     

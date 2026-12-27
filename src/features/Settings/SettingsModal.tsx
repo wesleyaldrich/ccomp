@@ -36,10 +36,10 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
     const [draft, setDraft] = useState<AppSettings>(() => structuredClone(DEFAULT_SETTINGS));
     const [isSaving, setIsSaving] = useState<boolean>(false);
 
-    // State untuk Rules bulk selection
+    // State semua rules
     const [selectedRuleIds, setSelectedRuleIds] = useState<string[]>([]);
 
-    // State untuk form + Add Compiler & dropdown titik tiga
+    // State form compiler dan menu opsi
     const [showAddCompiler, setShowAddCompiler] = useState<boolean>(false);
     const [newCompilerName, setNewCompilerName] = useState<string>('');
     const [newCompilerPath, setNewCompilerPath] = useState<string>('');
@@ -59,12 +59,10 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         }
     };
 
-    // Sinkronkan status aktif ikon Settings di SidebarLeft
     useEffect(() => {
         window.dispatchEvent(new CustomEvent('onSettingsStateChange', { detail: { isOpen } }));
     }, [isOpen]);
 
-    // Dengarkan event global agar bisa dibuka dari SidebarLeft maupun komponen lain
     useEffect(() => {
         const handleOpenEvent = () => setInternalOpen(true);
         const handleToggleEvent = () => setInternalOpen(prev => !prev);
@@ -78,7 +76,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         };
     }, []);
 
-    // Tutup dropdown titik tiga jika klik di luar area menu
+    // Tutup menu opsi saat klik di luar
     useEffect(() => {
         if (!openCompilerMenuId) return;
 
@@ -95,7 +93,6 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [openCompilerMenuId]);
 
-    // Muat pengaturan hanya saat modal pertama kali dibuka
     useEffect(() => {
         if (!isOpen) return;
         let mounted = true;
@@ -113,7 +110,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         };
     }, [isOpen]);
 
-    // Handle tombol Escape untuk menutup dropdown terlebih dahulu atau modal
+    // Tutup menu atau modal dengan Escape
     useEffect(() => {
         if (!isOpen) return;
 
@@ -131,7 +128,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, openCompilerMenuId]);
 
-    // Statistik dinamis untuk tab Rules
+    // Statistik ringkasan tab Rules
     const ruleStats = useMemo(() => {
         const total = draft.rules.length;
         const enabledRules = draft.rules.filter(r => r.enabled);
@@ -145,7 +142,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         };
     }, [draft.rules]);
 
-    // Filter rules berdasarkan search query
+    // Filter daftar rules
     const filteredRules = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return draft.rules;
@@ -158,7 +155,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         );
     }, [draft.rules, searchQuery]);
 
-    // Filter compilers berdasarkan search query
+    // Filter daftar compiler
     const filteredCompilers = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return draft.compiler.compilers;
@@ -177,7 +174,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         );
     }, [draft.compiler.compilers]);
 
-    // Otomatis pindah tab jika user mengetik kata kunci spesifik di Search
+    // Pindah tab otomatis saat pencarian
     useEffect(() => {
         const q = searchQuery.trim().toLowerCase();
         if (!q) return;
@@ -205,7 +202,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         }
     }, [searchQuery]);
 
-    // Handlers untuk Rules
+    // Handler tab Rules
     const toggleRuleEnabled = (id: string) => {
         setDraft(prev => ({
             ...prev,
@@ -251,7 +248,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
         setSelectedRuleIds([]);
     };
 
-    // Handlers untuk Compiler
+    // Handler tab Compiler
     const setDefaultCompiler = (id: string) => {
         setDraft(prev => ({
             ...prev,
@@ -319,7 +316,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
             await saveAppSettings(draft);
             handleClose();
         } catch (err) {
-            alert(`Gagal menyimpan pengaturan: ${err}`);
+            alert(`Failed to save settings: ${err}`);
         } finally {
             setIsSaving(false);
         }
@@ -388,7 +385,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
                 {/* Right Main Content */}
                 <div className={styles.mainArea}>
                     <div className={styles.scrollContent}>
-                        {/* TAB 1: GENERAL */}
+                        {/* Tab: General */}
                         {activeTab === 'general' && (
                             <div className={styles.sectionContainer}>
                                 <div className={styles.groupHeader}>
@@ -537,7 +534,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
                             </div>
                         )}
 
-                        {/* TAB 2: RULES */}
+                        {/* Tab: Rules */}
                         {activeTab === 'rules' && (
                             <div className={styles.sectionContainer}>
                                 <div className={styles.pageHeaderRow}>
@@ -705,7 +702,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
                             </div>
                         )}
 
-                        {/* TAB 3: COMPILER */}
+                        {/* Tab: Compiler */}
                         {activeTab === 'compiler' && (
                             <div className={styles.sectionContainer}>
                                 <div className={styles.pageHeaderRow}>
@@ -725,7 +722,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
                                     </button>
                                 </div>
 
-                                {/* Inline Form Tambah Compiler */}
+                                {/* Form tambah compiler */}
                                 {showAddCompiler && (
                                     <form className={styles.addCompilerCard} onSubmit={handleAddCompiler}>
                                         <div className={styles.addCompilerGrid}>
@@ -1006,7 +1003,7 @@ export default function SettingsModal({ isOpen: controlledIsOpen, onClose }: Set
                         )}
                     </div>
 
-                    {/* Sticky Footer Actions */}
+                    {/* Footer Actions */}
                     <footer className={styles.footer}>
                         <button
                             type="button"
