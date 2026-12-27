@@ -163,18 +163,18 @@ export default function TestCasePanel({ onClose }: TestCasePanelProps) {
                 </button>
             </div>
 
-            {/* Column Labels */}
-            {testCases.length > 0 && (
-                <div className={styles.labelsRow}>
-                    <span className={styles.labelNum}></span>
-                    <span className={styles.labelText}>Input</span>
-                    <span className={styles.labelText}>Expected Output</span>
-                    <span className={styles.labelAction}></span>
-                </div>
-            )}
-
             {/* Test Cases List */}
             <div className={styles.list}>
+                {/* Column Labels */}
+                {testCases.length > 0 && (
+                    <div className={styles.labelsRow}>
+                        <span className={styles.labelNum}></span>
+                        <span className={styles.labelText}>Input</span>
+                        <span className={styles.labelText}>Expected Output</span>
+                        <span className={styles.labelAction}></span>
+                    </div>
+                )}
+
                 {testCases.map((tc, index) => (
                     <div key={tc.id} className={styles.testRow}>
                         <div className={styles.testNumber}>{index + 1}</div>

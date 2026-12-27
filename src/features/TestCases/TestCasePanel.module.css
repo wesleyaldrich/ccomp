@@ -68,12 +68,15 @@
 
 /* Labels Row */
 .labelsRow {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--color-surface);
   display: grid;
-  grid-template-columns: 24px 1fr 1fr 50px;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 50px;
   gap: 12px;
-  padding: 0 16px 4px 16px;
-  margin-top: 10px;
-  margin-bottom: 4px;
+  padding: 10px 0 4px 0;
+  margin-bottom: -8px;
 }
 
 .labelText {
@@ -93,7 +96,7 @@
 
 .testRow {
   display: grid;
-  grid-template-columns: 24px 1fr 1fr 50px;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 50px;
   gap: 12px;
   align-items: center;
 }
@@ -111,6 +114,9 @@
 }
 
 .textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background-color: var(--color-bg);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
