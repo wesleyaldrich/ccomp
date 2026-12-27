@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   Layout,
   TabNode,
@@ -26,13 +26,50 @@ import { resolveResource } from '@tauri-apps/api/path';
 const GCC_PATH = 'toolchains/windows-x86_64/mingw64/bin/gcc.exe';
 const GPP_PATH = 'toolchains/windows-x86_64/mingw64/bin/g++.exe';
 
+type EditorFontSettings = Pick<AppSettings['general'], 'fontFamily' | 'fontSize'>;
+
+const EditorFontContext = createContext<EditorFontSettings>({
+  fontFamily: DEFAULT_SETTINGS.general.fontFamily,
+  fontSize: DEFAULT_SETTINGS.general.fontSize,
+});
+
+function formatEditorFontFamily(fontFamily: string): string {
+  const clean = fontFamily.trim().replace(/['"]/g, '');
+  if (!clean || clean.toLowerCase() === 'consolas') {
+    return "Consolas, 'Courier New', monospace";
+  }
+  return `'${clean}', Consolas, 'Courier New', monospace`;
+}
+
+function remeasureEditorFonts(
+  monaco: any,
+  fontFamily: string,
+  fontSize: number
+): void {
+  monaco.editor.remeasureFonts();
+
+  const clean = fontFamily.trim().replace(/['"]/g, '');
+  if (!document.fonts || !clean) return;
+
+  document.fonts
+    .load(`${fontSize}px "${clean}"`)
+    .then(() => monaco.editor.remeasureFonts())
+    .catch(() => {});
+}
+
 function EditorTab({ fileId }: { fileId: string }) {
   const file = useTabStore((s) => s.openFiles.get(fileId));
   const updateContent = useTabStore((s) => s.updateContent);
+  const editorFont = useContext(EditorFontContext);
 
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
   const decorationIdsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    if (!monacoRef.current) return;
+    remeasureEditorFonts(monacoRef.current, editorFont.fontFamily, editorFont.fontSize);
+  }, [editorFont.fontFamily, editorFont.fontSize]);
 
   useEffect(() => {
     if (!file) return;
@@ -126,6 +163,7 @@ function EditorTab({ fileId }: { fileId: string }) {
       onMount={(editor, monaco) => {
         editorRef.current = editor;
         monacoRef.current = monaco;
+        remeasureEditorFonts(monaco, editorFont.fontFamily, editorFont.fontSize);
 
         if (file.path && consumeEditorFocusRequest(file.path)) editor.focus();
 
@@ -185,8 +223,8 @@ function EditorTab({ fileId }: { fileId: string }) {
         );
       }}
       options={{
-        fontSize: 14,
-        fontFamily: "Consolas, 'Courier New', monospace",
+        fontSize: editorFont.fontSize,
+        fontFamily: formatEditorFontFamily(editorFont.fontFamily),
         automaticLayout: true,
         scrollBeyondLastLine: false,
         tabSize: 2,
@@ -239,6 +277,11 @@ export default function CodeEditor() {
     autoSaveDelayMs: DEFAULT_SETTINGS.general.autoSaveDelayMs,
   });
 
+  const [editorFont, setEditorFont] = useState<EditorFontSettings>({
+    fontFamily: DEFAULT_SETTINGS.general.fontFamily,
+    fontSize: DEFAULT_SETTINGS.general.fontSize,
+  });
+
   useEffect(() => {
     let mounted = true;
 
@@ -247,6 +290,10 @@ export default function CodeEditor() {
       setAutoSaveConfig({
         autoSave: settings.general.autoSave,
         autoSaveDelayMs: settings.general.autoSaveDelayMs,
+      });
+      setEditorFont({
+        fontFamily: settings.general.fontFamily,
+        fontSize: settings.general.fontSize,
       });
     });
 
@@ -257,6 +304,10 @@ export default function CodeEditor() {
       setAutoSaveConfig({
         autoSave: updated.general.autoSave,
         autoSaveDelayMs: updated.general.autoSaveDelayMs,
+      });
+      setEditorFont({
+        fontFamily: updated.general.fontFamily,
+        fontSize: updated.general.fontSize,
       });
 
       void reapplyAnalysisRules(updated);
@@ -460,14 +511,16 @@ export default function CodeEditor() {
         style={{ position: 'relative', width: '100%', height: '100%', minHeight: 0 }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <Layout
-            model={flexlayoutModel}
-            factory={factory}
-            onRenderTab={handleRenderTab}
-            onRenderTabSet={handleRenderTabSet}
-            onAction={handleAction}
-            onModelChange={handleModelChange}
-          />
+          <EditorFontContext.Provider value={editorFont}>
+            <Layout
+              model={flexlayoutModel}
+              factory={factory}
+              onRenderTab={handleRenderTab}
+              onRenderTabSet={handleRenderTabSet}
+              onAction={handleAction}
+              onModelChange={handleModelChange}
+            />
+          </EditorFontContext.Provider>
         </div>
       </div>
     </div>
